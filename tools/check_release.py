@@ -38,6 +38,7 @@ def main():
     forbidden={".csv",".jsonl",".safetensors",".pdf",".log",".zip",".env",".pem"}
     allowed = {ROOT/"finalists"/name/path for name in ("guard", "no_kl_s733")
                for path in ("adapter/adapter_model.safetensors", "submission.csv")}
+    allowed.update(ROOT/"report"/path for path in ("report.pdf", "figures/rewards.pdf", "figures/lineage.pdf"))
     assert {p for p in files if p.suffix in forbidden} == allowed
     assert not any(p.name in {"baseline.py", "reward.py", "baseline_fall26.ipynb"} for p in files)
     assert [p for p in files if p.suffix==".ipynb"]==[ROOT/"Arithmetic_Reasoning.ipynb"]

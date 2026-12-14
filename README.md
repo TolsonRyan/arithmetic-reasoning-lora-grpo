@@ -1,12 +1,14 @@
 # Arithmetic Reasoning with LoRA and GRPO
 
-NYU Tandon Deep Learning 路 Fall 2026 路 Project 2 路 Sheng Tao
+NYU Tandon Deep Learning · Fall 2026 · Project 2 · Sheng Tao
+
+[Final report (PDF)](report/report.pdf) | [LaTeX source](report/main.tex) | [Report build](report/TEMPLATE_SOURCE.md) | [Executed notebook](Arithmetic_Reasoning.ipynb)
 
 A frozen Qwen2.5-0.5B-Instruct model learns integer arithmetic with **995,328 trainable parameters**. Rank-4 LoRA with alpha 8 targets the query, value, output and MLP down projections. The training sequence combines supervised fine-tuning, GRPO with progressively more localized rewards, and offline digit preferences.
 
 ## Kaggle results
 
-**55th of 75 teams 路 Official score 0.98571 (98.57%).** Kaggle used the higher Private score of the two selected entries. The participant confirmed the scores after the competition closed. [Final standings](https://www.kaggle.com/competitions/nyu-dl-f26-project-2/leaderboard)
+**55th of 75 teams · Official score 0.98571 (98.57%).** Kaggle used the higher Private score of the two selected entries. The participant confirmed the scores after the competition closed. [Final standings](https://www.kaggle.com/competitions/nyu-dl-f26-project-2/leaderboard)
 
 | Model | Validation | Public | Private | Combined test |
 |---|---:|---:|---:|---:|
@@ -19,10 +21,10 @@ Combined accuracy pools the disjoint Public and Private counts for descriptive p
 
 | Finalist | Files | Exact original entry point |
 |---|---|---|
-| Guard | [Adapter config](finalists/guard/adapter/adapter_config.json) 路 [CSV](finalists/guard/submission.csv) 路 [Protocol](configs/guard_inference.json) | [Guard inference](experiments/round7_submit.py) |
-| no_kl_s733 | [Adapter config](finalists/no_kl_s733/adapter/adapter_config.json) 路 [CSV](finalists/no_kl_s733/submission.csv) 路 [Protocol](configs/no_kl_inference.json) | [Round 7 inference](experiments/submit_no_kl.py) |
+| Guard | [Adapter config](finalists/guard/adapter/adapter_config.json) · [CSV](finalists/guard/submission.csv) · [Protocol](configs/guard_inference.json) | [Guard inference](experiments/round7_submit.py) |
+| no_kl_s733 | [Adapter config](finalists/no_kl_s733/adapter/adapter_config.json) · [CSV](finalists/no_kl_s733/submission.csv) · [Protocol](configs/no_kl_inference.json) | [Round 7 inference](experiments/submit_no_kl.py) |
 
-[Scores and SHA-256](results/leaderboard.json) 路 [Method eligibility and course rules](RULES_REVIEW.md) 路 [Shared generation code](experiments/round5_submit.py)
+[Scores and SHA-256](results/leaderboard.json) · [Method eligibility and course rules](RULES_REVIEW.md) · [Shared generation code](experiments/round5_submit.py)
 
 | Entry | Purpose |
 |---|---|

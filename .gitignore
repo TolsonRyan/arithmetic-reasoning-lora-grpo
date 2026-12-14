@@ -19,3 +19,7 @@ __pycache__/
 !finalists/no_kl_s733/adapter/adapter_model.safetensors
 !finalists/guard/submission.csv
 !finalists/no_kl_s733/submission.csv
+
+!report/report.pdf
+!report/figures/rewards.pdf
+!report/figures/lineage.pdf

@@ -1,0 +1,331 @@
+% Course report, using the unchanged official AAAI 2026 style in draft mode.
+
+\documentclass[letterpaper]{article}
+\usepackage[draft]{aaai2026}
+\usepackage{times}
+\usepackage{helvet}
+\usepackage{courier}
+\usepackage[hyphens]{url}
+\usepackage{graphicx}
+\usepackage{natbib}
+\usepackage{caption}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage{iftex}
+\ifXeTeX
+  \usepackage[OT1]{fontenc}
+  \let\pdfpagewidth\paperwidth
+  \let\pdfpageheight\paperheight
+  \providecommand{\pdfinfo}[1]{\special{pdf:docinfo <<#1>>}}
+\fi
+\urlstyle{rm}
+\def\UrlFont{\rm}
+\frenchspacing
+\setlength{\pdfpagewidth}{8.5in}
+\setlength{\pdfpageheight}{11in}
+\pdfinfo{/TemplateVersion (2026.1) /Author (Sheng Tao) /Title (Improving Arithmetic Reasoning in a Small Model with LoRA, GRPO, and Targeted Preference Replay)}
+\setcounter{secnumdepth}{0}
+\newcommand{\First}{\textsc{First}/128}
+\newcommand{\Starter}{\textsc{Starter}/64}
+\newcommand{\NoKL}{\texttt{no\_kl\_s733}}
+\newcommand{\softplus}{\operatorname{softplus}}
+\newcommand{\KL}{D_{\mathrm{KL}}}
+
+\newcommand{\weblink}[2]{%
+\ifXeTeX\special{pdf:bann << /Type /Annot /Subtype /Link /Border [0 0 0] /A << /S /URI /URI (#1) >> >>}#2\special{pdf:eann}%
+\else #2\fi}
+\title{Improving Arithmetic Reasoning in a Small Model with LoRA, GRPO, and Targeted Preference Replay}
+\author{Sheng Tao}
+\affiliations{NYU Tandon School of Engineering\\Deep Learning, Fall 2026\\
+\weblink{https://github.com/TolsonRyan/arithmetic-reasoning-lora-grpo}{\url{https://github.com/TolsonRyan/arithmetic-reasoning-lora-grpo}}}
+\begin{document}
+\maketitle
+\begin{abstract}
+We adapt frozen Qwen2.5-0.5B-Instruct to integer arithmetic with a budget of one million trainable parameters. On the original evaluation protocol, the supplied Group Relative Policy Optimization (GRPO) baseline reaches 144/300, while supervised fine-tuning (SFT) followed by GRPO reaches 176/300. A template-only intervention on a stronger checkpoint raises multiply-then-subtract accuracy from 2/50 to 27/50. We then train with model-generated working, split group-relative credit at the subtraction boundary, and replay preferences at risky digit positions. The resulting Guard adapter reaches 298/300 (99.33\%) with 995,328 trainable parameters. A subsequent offline variant reaches 299/300 in one seed and 295/300 in another, so we retain Guard as the primary model. Both entries scored 0.98888 on the Public split. The continuation earned the higher Private score of 0.98571, placing 55th among 75 teams.
+\end{abstract}
+
+\section{Introduction}
+Two-digit multiplication followed by subtraction exposes two separable failure modes. A model can fail to start useful working, or it can produce a plausible trace with an incorrect partial product that contaminates the final answer. An exact-answer reward is useful once a sampled group contains good and bad solutions. When most trajectories fail together, the group offers little evidence about which operation to improve.
+
+This project asks whether fixed prompts can elicit existing arithmetic ability and whether learning signals attached to individual stages can improve it further. We compare weights under matched prompts, inspect the actual operations in generated traces, and test the robustness of the final offline updates. Our approach builds on the course Starter Package, GRPO, and earlier work on reinforcement from model-generated reasoning paths \citep{course,deepseek,reft}.
+
+\section{Dataset and Experimental Setup}
+The official splits contain 1,800 labeled training problems, 300 labeled validation problems, and 600 unlabeled test problems \citep{kaggle}. Each split is balanced across Easy, Medium, and Hard. The six forms are addition, subtraction, multiplication, addition of a product, multiplication after bracketed subtraction, and two-digit multiplication followed by subtraction. Each form has 50 validation items. Exact match compares the integer returned by the supplied parser with the official answer. A missing or invalid \texttt{FINAL:} line counts as wrong.
+
+\paragraph{Evaluation protocols.}
+\Starter{} uses the course prompt with a 64-new-token cap. \First{} asks for compact arithmetic working and a separate \texttt{FINAL:} integer line, with the fixed assistant prefix \texttt{Work:} followed by \texttt{First,} on a new line. The only question-dependent input is the original expression. Final evaluation uses BF16, SDPA, left padding, original file order, batch size eight, the supplied parser, and one greedy generation of up to 128 new tokens. The same settings produce each submitted CSV independently. Model selection uses validation and training-side monitoring only.
+
+\paragraph{Training-side monitors.}
+The later update pool has 1,595 official training rows. Two monitors drawn from the remaining training rows contain 117 and 88 items, including 57 and 38 multiply-then-subtract items. Their unordered factor pairs are excluded from those later updates. Earlier checkpoints may have seen these items. The monitors measure transfer from the later updates under limited exposure control.
+
+
+\section{Methodology}
+\subsection{Adapter allocation and outcome supervision}
+We use the supplied Qwen2.5-0.5B-Instruct checkpoint \citep{qwen}. For each selected matrix \(W\), LoRA \citep{lora} trains \(A\in\mathbb{R}^{r\times d_{\rm in}}\) and \(B\in\mathbb{R}^{d_{\rm out}\times r}\) in
+\begin{equation}
+ W'= W+(\alpha/r)BA,\qquad
+ N_{\text{train}}=\sum_{W} r(d_{\rm in}+d_{\rm out}).
+ \label{eq:lora}
+\end{equation}
+In Table~\ref{tab:lora}, the 24-layer starter targets the query and value projections. The higher-rank alternative increases capacity at the same targets. The final configuration distributes a similar budget over query, value and output attention projections and the MLP down projection. This gives the MLP a trainable route while lowering rank per matrix. The two allocations also differ in total parameters.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}lcrr@{}}
+\toprule
+Projections & Rank & \(\alpha\) & Parameters\\
+\midrule
+Q, V (starter) & 8 & 16 & 540,672\\
+Q, V (higher rank) & 14 & 28 & 946,176\\
+Q, V, O, MLP down & 4 & 8 & 995,328\\
+\bottomrule
+\end{tabular}
+\caption{Trainable LoRA parameters by projection. Q, V and O denote query, value and output. All original weights remain frozen.}
+\label{tab:lora}
+\end{table}
+
+Initial SFT trains the answer line and end-of-sequence token using the supplied final answers. The baseline GRPO samples \(G=4\) completions per training question. It assigns rewards of 1 for exact match, 0.1 for a valid wrong answer, and 0 for an invalid output. If \(R_i\) is a completion's reward and \(\bar R,s_R\) are the group mean and standard deviation, the training signal is
+\begin{equation}
+ A_i=\frac{R_i-\bar R}{s_R+\epsilon}.
+ \label{eq:adv}
+\end{equation}
+The clipped token-level surrogate favors positive advantages and penalizes negative ones. A KL term stabilizes updates relative to the frozen reference. Groups with identical rewards have zero relative advantage. We ran the supplied 150-step baseline and a separate 150-step continuation of rank-14 SFT using the original reward, with \(\beta=0.005\) for the latter.
+
+\subsection{Probability shaping and early credit}
+We use the current policy, with scoring gradients disabled, to evaluate the geometric mean probability of the official answer tokens \(a_1,\ldots,a_L\) after a model-generated working prefix \(w\):
+\begin{equation}
+ p_\theta(a\mid x,w)=
+ \exp\!\left(\frac{1}{L}\sum_{j=1}^{L}
+       \log\pi_\theta(a_j\mid x,w,a_{<j})\right).
+ \label{eq:prob}
+\end{equation}
+For wrong outputs, an early variant adds \(0.25[p_\theta(a\mid x,w)-p_\theta(a\mid x,\varnothing)]\) to the starter reward. Exact matches retain reward 1. The measure gives partial feedback when a wrong trajectory helps predict the answer, as in likelihood-based reward work \citep{rlpr}. A frozen scorer on 48 target training questions increased from 0.436 with empty working to 0.985 with a literal answer echo. Later shaping masks any full reference-answer occurrence and can restrict \(w\) to the first self-written multiplication. Neither step supplies a true product. We also test a matched change from uniform token credit to 80\% of the policy weight on recognized product digits and 20\% across the full completion, with less credit on the units digit. For unrecognized products the update falls back to full-completion credit.
+
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/lineage.pdf}
+\caption{The direct Guard adapter lineage. Arrows show checkpoint initialization and numbers below stages count optimizer updates. The stages after Split use offline objectives.}
+\label{fig:lineage}
+\end{figure*}
+\subsection{Structured training and Split GRPO}
+
+Training-time layouts express \(a(10b_{10}+b_1)-c\) in five fields for the tens partial product, shift, ones partial product, sum, and subtraction. Scaffolds copy operands from the question and digits from previous outputs. The model supplies the right-hand-side values. Single-operation SFT uses official answers. The next SFT stage supervises format tokens and raises the total probability of the ten digit tokens at working-digit positions without choosing a correct intermediate digit. Copy-GRPO rewards consistent operand reuse, and Cell-GRPO assigns outcome credit to sampled right-hand-side tokens. At inference the model generates the whole response from the fixed prefix in one call.
+
+Split GRPO samples six complete responses per question, with four questions per update and temperature 1. The cut is at the start of the signed result in a subtraction that references the generated product sum and the original subtrahend. A token overlapping the cut goes to the suffix. Let \(p_b\) be the score from Eq.~\eqref{eq:prob} at the cut after masking reference-answer echoes, and \(C\) the copy-consistency score. The terminal reward \(R\) is 1 for an exact answer and 0 for an invalid one. For a parseable error \(y\), \(R=0.12+0.20D+0.24/(1+|y-a|/35)\), where \(a\) is the official answer and \(D\) is weighted digit overlap. We standardize the two rewards separately within the same rollout group using \(z\) from Eq.~\eqref{eq:adv}:
+\begin{align}
+ R_{\mathrm{work}}&=0.68p_b+0.20R+0.12 C,\label{eq:work-reward}\\
+ A_{i,t}&=0.62q^{\mathrm{work}}_{i,t}\,z(R_{\mathrm{work}})_i
+          +0.38q^{\mathrm{end}}_{i,t}\,z(R)_i .
+ \label{eq:split}
+\end{align}
+In Eq.~\eqref{eq:split}, the prefix and suffix receive 62\% and 38\% of the token weight, respectively. Suffix credit is uniform. Within the prefix, 25\% is uniform and 75\% is distributed over recognized right-hand-side digit tokens. Each field's scale (Tens 1.5, Ones 1.2, Shift 0.8, Product 2.0, Subtract 0.5) is divided by its number of recognized digits and multiplied by 2.4 on the tens digit, 0.3 on the units digit, and 1 elsewhere. Only positions in the prefix enter the normalization. The digit selector can also recognize a bare product when no fields match, using weights 3, 0.12, and 1 at those positions. If an aligned cut has no selected digits, the prefix uses uniform weight. If the cut is missing, tokenization fails to align, or a span is empty, all weight goes to uniform terminal credit over valid completion tokens.
+
+Each freshly sampled batch gets one on-policy optimizer update. With \(\ell=\log\pi_\theta(o_t\mid s_t)\) and stop-gradient \(\operatorname{sg}\), the code uses \(r=\exp(\ell-\operatorname{sg}(\ell))=1\) in the forward pass. Thus clipping to \([0.8,1.2]\) is inactive and each token contributes \(-A_{i,t}\nabla_\theta\ell\) to the policy-loss gradient before batch averaging. Standard GRPO uses a fixed behavior-policy denominator, so clipping can limit the surrogate's incentive on repeated updates to the same samples \citep{deepseek}. Split adds \(0.003(e^d-d-1)\) averaged over valid tokens per response, with \(d=\log\pi_{\mathrm{base}}(o_t\mid s_t)-\ell\). Under policy sampling this estimates \(\KL(\pi_\theta\|\pi_{\mathrm{base}})\). The frozen base is evaluated with LoRA disabled.
+
+\subsection{Targeted offline preference replay}
+Round 6 Replay starts from Split. On a shared training prefix, let \(m_\theta\) be the winning digit's logit minus the losing digit's, and \(m_0\) the same margin under frozen Split. Pairs come from the first differing token of a successful and an unsuccessful continuation when both tokens are digits. Using separate sets of terminal, preference, and anchor contexts, Replay minimizes
+\begin{equation}
+ \begin{aligned}\mathcal L_{\mathrm{Replay}}&=\mathrm{CE}_{\mathrm{answer}}
+    +0.6\,\mathbb E_{\mathrm{pair}}\softplus(m_0-m_\theta)
+    \\ &\quad +2\,\mathbb E_{\mathrm{anchor}}\KL(\pi_{\mathrm{Split}}\|\pi_\theta).
+ \end{aligned}\label{eq:replay}
+\end{equation}
+The cross-entropy in Eq.~\eqref{eq:replay} uses official answer digits. Preference is relative to Split's margin, and the full-vocabulary KL anchors successful training prefixes to frozen Split.
+
+Guard begins from Replay. Frozen Split branches into its two highest-scoring digits at uncertain right-hand-side positions and generates each continuation. A branch wins if its final answer matches the official label. The bank has 460 win/loss sites among 520 surveyed sites. With \(m_1\) the margin at Guard initialization, Guard ranks sites within each form by
+\begin{equation}
+ \begin{aligned}\rho&=-\operatorname{clip}(m_1,-5,8)
+      \\ &\quad +0.75\,\mathbf{1}_{m_0>0}\operatorname{clip}(m_0-m_1,0,5).
+ \end{aligned}\label{eq:risk}
+\end{equation}
+Each update samples one site per form from its top \(\max(8,\lfloor n_f/3\rfloor)\) sites ranked by Eq.~\eqref{eq:risk}, where \(n_f\) is the number of eligible sites in that form. The pair loss is \(\softplus(\tau-m_\theta)\), with the absolute margin target
+\(\tau=\operatorname{clip}(\max(m_0,m_1),1.3,3.5)\).
+A separate anchor per form uses \(0.8\,\KL(\pi_{\mathrm{Split}}\|\pi_\theta)\) where Split favored the winner. Replay and Guard use fixed offline banks. Figure~\ref{fig:lineage} shows their place in the training chain.
+
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/rewards.pdf}
+\caption{Observed training rewards at their logged optimizer steps. Starter uses the course scalar reward. The middle panel uses probability shaping. Split logs the working reward \(R_{\mathrm{work}}\) from Eq.~\eqref{eq:work-reward} and the terminal reward \(R\) used in that equation. Reward definitions and group composition vary across panels.}
+\label{fig:rewards}
+\end{figure*}
+\section{Experimental Results}
+\subsection{Matched baselines and protocol effects}
+\begin{table*}[t]
+\centering
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Protocol & Checkpoint & Overall /300 & Easy & Med. & Hard & Invalid\\
+\midrule
+\Starter & Frozen base & 138 & 95 & 40 & 3 & 2\\
+ & Supplied GRPO & 144 & 97 & 44 & 3 & 0\\
+ & Rank-14 SFT only & 172 & 100 & 65 & 7 & 0\\
+ & Rank-14 SFT \(\rightarrow\) standard GRPO & 176 & 100 & 68 & 8 & 1\\
+ & Guard-chain rank-4 SFT only & 187 & 100 & 72 & 15 & 0\\
+\midrule
+\First & Frozen base & 64 & 43 & 15 & 6 & 228\\
+ & Supplied GRPO & 85 & 53 & 11 & 21 & 203\\
+ & Guard-chain rank-4 SFT only & 125 & 26 & 70 & 29 & 150\\
+ & Guard-chain first GRPO & 214 & 86 & 97 & 31 & 65\\
+ & Guard & \textbf{298} & 100 & 100 & 98 & 0\\
+ & \NoKL & \textbf{299} & 100 & 100 & 99 & 0\\
+\bottomrule
+\end{tabular}
+\caption{Exact-match counts under two protocols. Each difficulty has 100 items. Invalid outputs count as wrong. First/128 baselines were re-evaluated with frozen weights and the same protocol as the finalists.}
+\label{tab:baseline}
+\end{table*}
+
+Table~\ref{tab:baseline} gives two distinct SFT-to-GRPO comparisons. Under \Starter, the rank-14 continuation gains four answers, including three compound questions. All four become correct with valid outputs on both sides. Multiply-then-subtract stays at 1/50. Under \First, the actual Guard ancestor gains 89 correct answers after its first GRPO stage, while invalid outputs fall from 150 to 65. Multiply-then-subtract stays at 21/50. The marginal format counts alone cannot attribute the change question by question. The same early weights also behave differently under \Starter{} and \First, demonstrating how strongly the evaluated score depends on the protocol.
+
+\begin{table*}[t]
+\centering
+\begin{tabular}{@{}cllrr@{}}
+\toprule
+Round & Milestone & Protocol & Overall /300 & Target /50\\
+\midrule
+1 & Rank-14 SFT + standard GRPO & Starter/64 & 176 (58.67\%) & 1\\
+2 & Probability shaping + hard-form curriculum & Work/96 & 242 (80.67\%) & 2\\
+3 & Fixed First + early-work shaping & First/128 & 273 (91.00\%) & 30\\
+4 & Product-digit credit & First/128 & 281 (93.67\%) & 35\\
+5 & Structured training + Split GRPO & First/128 & 288 (96.00\%) & 44\\
+6 & Replay + Guard & First/128 & 298 (99.33\%) & 48\\
+7 & Best single run, \NoKL & First/128 & 299 (99.67\%) & 49\\
+\bottomrule
+\end{tabular}
+\caption{Milestones on the same official validation set. Target denotes two-digit multiplication followed by subtraction. The progression combines changes in training and inference protocol. Guard remained the stability-first selection in Round 7.}
+\label{tab:progress}
+\end{table*}
+
+Across the milestones in Table~\ref{tab:progress}, the same Round 2 adapter gains 24 correct answers overall (242 to 266) and 25 on the target form (2 to 27) when the fixed First prefix is supplied. Its original 96-token and 128-token Work outputs were identical. Training with early-work shaping then gains seven more answers on First/128 (266 to 273), including three on the target. This zero-update comparison separates the prefix intervention from later updates.
+
+\paragraph{Allocation and retention evidence.}
+Under the same nine-epoch SFT schedule, query/value rank 14 reached 177/300 and the broader rank-4 allocation reached 187/300. The ten-answer difference was entirely on compound problems. Rank, coverage and total parameters all changed, so this does not isolate the effect of the MLP projection. For the later two Replay-to-Guard chains, Replay reached 294/300 in both, and the Guard stages reached 298 and 296. Both retained all 288 correct Split predictions. These comparisons support retaining the joint replay and retention recipe as a candidate pipeline.
+
+
+\subsection{Controlled changes to rewards and credit}
+
+
+Figure~\ref{fig:rewards} shows the logged rewards. Digit-overlap reward alone yielded 143/300 versus 144/300 for the supplied run on Starter/64. In the matched 80-step Work/64 comparison from the same rank-4 SFT parent, reward varied within 80 of 160 groups under outcome reward and 108 of 160 under probability shaping. All-wrong groups with varied rewards increased from 10 to 27. This broader training signal accompanied a validation gain from 201/300 to 219/300, even as valid outputs fell from 291 to 284 and target accuracy from 4/50 to 1/50. The sampled trajectories diverged as the policies updated, so group coverage alone cannot explain the validation gain.
+
+With the same reward, parent and schedule, product-token credit later improved the target from 31 to 35/50 and the total from 278 to 281/300. Split improved over Cells from 282 to 288. Both produced 47 correct products, and target final accuracy rose from 43 to 44/50. Guard's improvement over Replay (294 to 298) changes sampling, the margin objective, and anchors together.
+
+\subsection{Two-seed continuation study}
+For Table~\ref{tab:ablation}, the initial panel sealed eight runs and applied the original monitoring gate. After observing the 299/300 \texttt{no\_kl} result, four missing seed-751 runs were added with the same settings. The five offline arms share Guard, a training branch bank, 48 updates, and eight preference and eight anchor positions per step. The joint arm favors high-logit winning and losing digits and mixes uniform sampling with high-risk sites, where the parent assigns a small advantage to the winner or fails the original problem. It uses a margin target of 2.5 and anchor KL weight 1.5. The online GRPO reference has a separate budget.
+
+\begin{table*}[t]
+\centering
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Validation correct /300}
+ & \multicolumn{2}{c}{Target confirm product/final /38}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Arm from Guard & Seed 733 & Seed 751 & Seed 733 & Seed 751\\
+\midrule
+Joint: preferred pairs, risk, KL & 297 & 296 & 37/35 & 36/34\\
+Uniform branch-pair selection & 297 & 297 & 37/35 & 35/32\\
+Uniform site selection & 298 & 295 & 37/36 & 36/35\\
+Zero additional KL & 299 & 295 & 37/36 & 34/31\\
+Uniform pairs/sites, zero KL & 298 & 298 & 37/36 & 35/34\\
+Online GRPO (separate budget) & 297 & 297 & 37/34 & 37/34\\
+\bottomrule
+\end{tabular}
+\caption{Round 7 continuations. Before these updates, Guard scored 298/300 and 37/33 on the confirmation pair of metrics. Slashes separate two counts, each out of 38.}
+\label{tab:ablation}
+\end{table*}
+
+Relative to joint, changing the site sampler improves one seed and harms the other. Removing the additional KL changes validation by \(+2\) and \(-1\) answers relative to the matched joint runs. Both comparisons are conditional on the other switches. No continuation reliably exceeded Guard across the two seeds and monitors. We kept Guard as the primary checkpoint and retained the best single-run checkpoint as a second competition entry.
+
+
+\section{Error Analysis and Resource Use}
+\subsection{Finalist behavior}
+\begin{table*}[t]
+\centering
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & Add & Subtract & Multiply & Add product & Bracket then multiply & Multiply then subtract\\
+\midrule
+Guard & 50 & 50 & 50 & 50 & 50 & 48\\
+\NoKL & 50 & 50 & 50 & 50 & 50 & 49\\
+\bottomrule
+\end{tabular}
+\caption{Exact-match validation counts by problem form. Each form has 50 items. Both finalists have zero invalid answers.}
+\label{tab:types}
+\end{table*}
+
+Table~\ref{tab:types} breaks down the results by form. Table~\ref{tab:cases} shows selected equations from recorded Guard completions. The rightmost column is the official answer. The error begins with a wrong tens partial product, while later operations remain internally consistent. The same pattern holds for both remaining Guard validation errors. Guard correctly produced the product and final answer on the same 48 target items.
+
+\begin{table*}[t]
+\centering
+\begin{tabular}{@{}lp{4.4in}r@{}}
+\toprule
+Validation input & Excerpt of model working and its parsed final answer & Reference\\
+\midrule
+\((99-42)\times8\) & \(99-42=57\), \(57\times8=456\), \texttt{FINAL: 456} & 456\\
+\(66\times78-26\) & \(66\times7=462\), \(462\times10=4620\), \(66\times8=528\), \(4620+528=5148\), \(5148-26=5122\), \texttt{FINAL: 5122} & 5122\\
+\(78\times97-68\) & \(78\times9=\mathbf{682}\), \(682\times10=6820\), \(78\times7=546\), \(6820+546=7366\), \(7366-68=7298\), \texttt{FINAL: 7298} & 7498\\
+\bottomrule
+\end{tabular}
+\caption{Two successful traces and a failure. Mathematical typesetting preserves the model's recorded numbers. Bold marks the first erroneous equation in the failure.}
+\label{tab:cases}
+\end{table*}
+
+\subsection{Compute}
+All training used an NVIDIA RTX 4060 Laptop GPU with 8\,GB VRAM. Table~\ref{tab:cost} reports selected process times and peak PyTorch allocated memory. The 12 adapter stages through Guard total 1,908 optimizer updates (Figure~\ref{fig:lineage}). Ten stages logged 66.78 process minutes. The other two contribute 15.52 minutes from logged update windows after excluding the 828.32-minute gap at Early work steps 60--65 and the 588.38-minute gap at Cells steps 29--30. The measured subtotal is 82.30 process minutes.
+
+Separate collection took 17.40 process minutes across the layout bank (1.15), Split survey (13.46), and fork bank (2.80). This accounting excludes side experiments that supplied archived training inputs, other exploratory runs, and evaluation. As an example from exploration, a Round 7 online seed logged 472.54 minutes, including one 471.19-minute gap. Its other 17 logged intervals total 80.7 seconds. Process timers include host work and can overlap when jobs run concurrently. The logs do not resolve active GPU time or the total project makespan.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Run & \(N\) & Min & GiB\\
+\midrule
+Supplied GRPO & 150 & 3.13 & 1.18\\
+Initial SFT (9 epochs) & 1,017 & 13.37 & 2.12\\
+First shaped GRPO & 80 & 5.21 & 1.19\\
+Product-digit credit & 60 & 3.37 & 2.25\\
+Split GRPO (seed 311) & 36 & 4.52 & 1.92\\
+Replay (seed 631) & 84 & 23.58 & 6.73\\
+Guard (seed 719) & 72 & 1.67 & 1.73\\
+\NoKL{} (offline) & 48 & 0.70 & 1.56\\
+\bottomrule
+\end{tabular}
+\caption{Selected runs with update counts \(N\), process minutes and peak allocated memory in GiB. The Round 7 continuation separately used a shared bank that took 9.23 process minutes to collect.}
+\label{tab:cost}
+\end{table}
+
+
+\section{Limitations, Compliance, and Reproducibility}
+The same 300 validation questions supported model selection over multiple rounds. Observed differences are descriptive, especially the one-item gap between the finalists. The two Round 7 seeds isolate variation in continuation from a shared Guard checkpoint and shared branch bank. They do not measure independent end-to-end retraining. The training-side monitors control factor-pair exposure in later updates, while ancestors could have seen those problems.
+
+Training outcome can also mislabel a local action's quality. In the expanded Round 7 bank, the parent policy's top digit already led to a correct final answer at 1,163 of 1,170 sites with a winning and losing branch. In the tens-field audit, six of 195 readable winning continuations had an incorrect local equation. Offline comparisons therefore improve preferences conditional on sampled prefixes, with limited evidence that they teach a reliable multiplication algorithm.
+
+The course explicitly permits official-data SFT warm starts, requires GRPO, and allows reward and prompt experiments \citep{course,kaggle}. The final lineage also includes post-GRPO offline preference, terminal cross-entropy, frozen-reference distribution retention, and training-only column scaffolds. The provided rules leave these specific uses unspecified. We disclose them as separate stages and leave eligibility interpretation to course staff. Intermediate arithmetic checks for the reported diagnostics were performed after generation.
+
+The handoff includes the course parser fingerprint, checkpoints, exact inference scripts, run seeds, histories and an executed Notebook. We used Python 3.11.4, PyTorch 2.6.0+cu124, Transformers 4.52.4, PEFT 0.15.2 and TRL 0.18.1 \citep{pytorch,huggingface}. Both finalists' 300 validation generations were reproduced byte for byte on the recorded machine. Both submission CSVs were audited against all 600 generated answers and official IDs. Independent cross-device reproduction and full retraining from scratch remain untested.
+
+\paragraph{Kaggle submissions.}
+Both independently generated submissions were selected. Kaggle used the higher Private score, 0.98571 (98.57\%), for a final rank of 55/75. The combined column pools both splits for descriptive purposes. Both models scored 178/180 on Public. Guard and \NoKL{} scored 413/420 and 414/420 on Private, respectively, for combined accuracies of 98.50\% and 98.67\%.
+
+\begin{center}
+
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Model & Public & Private & Combined\\
+\midrule
+Guard & 0.98888 & 0.98333 & 591/600\\
+\NoKL{} & 0.98888 & \textbf{0.98571} & 592/600\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Conclusion}
+A fixed prefix made existing arithmetic behavior accessible, and localized credit improved performance beyond this prompt effect. Split and offline replay raised validation accuracy while targeting failures in multiplication and subtraction. We chose Guard as the primary research model before the Private results because continuation gains varied by seed and monitor. \NoKL{} was the best competition submission. Its one additional correct Private answer does not establish a consistent advantage for removing the extra KL term.
+
+\section*{Implementation and Tool Disclosure}
+OpenAI Codex and ChatGPT assisted with literature review, experiment planning, implementation and debugging, quantitative analysis, figures, documentation, and report drafting \citep{openai}. Model outputs and the official labels supply the reported predictions and training signals. We used the course Starter code and official parser as the supplied baseline and evaluation reference \citep{course}.
+
+
+
+\bibliography{references}
+\end{document}
