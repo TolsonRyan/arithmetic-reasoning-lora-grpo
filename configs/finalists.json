@@ -1,0 +1,22 @@
+{
+  "guard": {
+    "adapter": "round6/best/adapter",
+    "adapter_sha256": "ee4438a6613d25ed8463b19183d6724047338cf0b3acf12df9589d1d7b0a7654",
+    "config_sha256": "930f73e0f2c9fd7a1d0bd023fba96c9208bd5dbb51f61838c303969df92b0b4e",
+    "validation_records": "round6/best/validation.jsonl",
+    "validation_sha256": "8f93d2e97897e4db27e487952c78a38cc6a3d7fda175ece1fdba9396996396bc",
+    "validation_correct": {"all": 298, "easy": 100, "medium": 100, "hard": 98},
+    "lora_parameters": 995328,
+    "exact_submission_module": "experiments.round7_submit"
+  },
+  "no_kl_s733": {
+    "adapter": "round7/models/no_kl_s733/adapter",
+    "adapter_sha256": "514f5f67c9fd585460ce863d80186d484c66f0e2f960c6f81c8505efe78eef4a",
+    "config_sha256": "976a6462fcd9a77915f29a2c05fc5088c531c22097e141a928772f744330afd1",
+    "validation_records": "round7/eval/no_kl_s733/validation_bf16_original8/records.jsonl",
+    "validation_sha256": "2e905f3735f2a9147bf9e1c82e2b9a2b8a4c8a5007a5df3558872f044258739c",
+    "validation_correct": {"all": 299, "easy": 100, "medium": 100, "hard": 99},
+    "lora_parameters": 995328,
+    "exact_submission_module": "experiments.submit_no_kl"
+  }
+}

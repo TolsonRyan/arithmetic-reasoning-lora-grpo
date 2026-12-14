@@ -1,0 +1,584 @@
+{
+  "original_protocol": {
+    "Frozen base": {
+      "overall": 138,
+      "easy": 95,
+      "medium": 40,
+      "hard": 3,
+      "invalid": 2,
+      "params": 0
+    },
+    "Supplied GRPO": {
+      "overall": 144,
+      "easy": 97,
+      "medium": 44,
+      "hard": 3,
+      "invalid": 0,
+      "params": 540672
+    },
+    "Rank 14 SFT only": {
+      "overall": 172,
+      "easy": 100,
+      "medium": 65,
+      "hard": 7,
+      "invalid": 0,
+      "params": 946176
+    },
+    "Rank 14 SFT + GRPO": {
+      "overall": 176,
+      "easy": 100,
+      "medium": 68,
+      "hard": 8,
+      "invalid": 1,
+      "params": 946176
+    },
+    "Guard-chain rank 4 SFT": {
+      "overall": 187,
+      "easy": 100,
+      "medium": 72,
+      "hard": 15,
+      "invalid": 0,
+      "params": 995328
+    }
+  },
+  "unified_protocol": {
+    "Frozen base": {
+      "easy": 43,
+      "medium": 15,
+      "hard": 6,
+      "overall": 64,
+      "invalid": 228,
+      "params": 0,
+      "multiply_then_subtract": 0
+    },
+    "Supplied GRPO": {
+      "easy": 53,
+      "medium": 11,
+      "hard": 21,
+      "overall": 85,
+      "invalid": 203,
+      "params": 540672,
+      "multiply_then_subtract": 0
+    },
+    "Guard-chain rank 4 SFT": {
+      "easy": 26,
+      "medium": 70,
+      "hard": 29,
+      "overall": 125,
+      "invalid": 150,
+      "params": 995328,
+      "multiply_then_subtract": 21
+    },
+    "Guard-chain first GRPO": {
+      "easy": 86,
+      "medium": 97,
+      "hard": 31,
+      "overall": 214,
+      "invalid": 65,
+      "params": 995328,
+      "multiply_then_subtract": 21
+    },
+    "Guard": {
+      "easy": 100,
+      "medium": 100,
+      "hard": 98,
+      "overall": 298,
+      "invalid": 0,
+      "params": 995328,
+      "multiply_then_subtract": 48
+    }
+  },
+  "controls": {
+    "guard": {
+      "validation": {
+        "easy": 100,
+        "medium": 100,
+        "hard": 98,
+        "overall": 298,
+        "invalid": 0,
+        "params": 995328,
+        "multiply_then_subtract": 48
+      },
+      "new_correct": 0,
+      "new_errors": 0,
+      "monitors": {
+        "monitor": {
+          "all/correct": 108,
+          "target/product": 54,
+          "target/final": 48
+        },
+        "confirm": {
+          "all/correct": 83,
+          "target/product": 37,
+          "target/final": 33
+        }
+      }
+    },
+    "joint_s733": {
+      "validation": {
+        "easy": 100,
+        "medium": 100,
+        "hard": 97,
+        "overall": 297,
+        "invalid": 0,
+        "params": 995328,
+        "multiply_then_subtract": 47
+      },
+      "new_correct": 0,
+      "new_errors": 1,
+      "monitors": {
+        "monitor": {
+          "all/correct": 109,
+          "target/product": 54,
+          "target/final": 50
+        },
+        "confirm": {
+          "all/correct": 85,
+          "target/product": 37,
+          "target/final": 35
+        }
+      }
+    },
+    "joint_s751": {
+      "validation": {
+        "easy": 100,
+        "medium": 98,
+        "hard": 98,
+        "overall": 296,
+        "invalid": 0,
+        "params": 995328,
+        "multiply_then_subtract": 48
+      },
+      "new_correct": 1,
+      "new_errors": 3,
+      "monitors": {
+        "monitor": {
+          "all/correct": 107,
+          "target/product": 54,
+          "target/final": 49
+        },
+        "confirm": {
+          "all/correct": 84,
+          "target/product": 36,
+          "target/final": 34
+        }
+      }
+    },
+    "uniform_pair_s733": {
+      "validation": {
+        "easy": 100,
+        "medium": 99,
+        "hard": 98,
+        "overall": 297,
+        "invalid": 0,
+        "params": 995328,
+        "multiply_then_subtract": 48
+      },
+      "new_correct": 1,
+      "new_errors": 2,
+      "monitors": {
+        "monitor": {
+          "all/correct": 108,
+          "target/product": 54,
+          "target/final": 49
+        },
+        "confirm": {
+          "all/correct": 85,
+          "target/product": 37,
+          "target/final": 35
+        }
+      }
+    },
+    "uniform_pair_s751": {
+      "validation": {
+        "easy": 100,
+        "medium": 99,
+        "hard": 98,
+        "overall": 297,
+        "invalid": 0,
+        "params": 995328,
+        "multiply_then_subtract": 48
+      },
+      "new_correct": 1,
+      "new_errors": 2,
+      "monitors": {
+        "monitor": {
+          "all/correct": 106,
+          "target/product": 54,
+          "target/final": 48
+        },
+        "confirm": {
+          "all/correct": 82,
+          "target/product": 35,
+          "target/final": 32
+        }
+      }
+    },
+    "uniform_site_s733": {
+      "validation": {
+        "easy": 100,
+        "medium": 100,
+        "hard": 98,
+        "overall": 298,
+        "invalid": 0,
+        "params": 995328,
+        "multiply_then_subtract": 48
+      },
+      "new_correct": 0,
+      "new_errors": 0,
+      "monitors": {
+        "monitor": {
+          "all/correct": 110,
+          "target/product": 55,
+          "target/final": 51
+        },
+        "confirm": {
+          "all/correct": 86,
+          "target/product": 37,
+          "target/final": 36
+        }
+      }
+    },
+    "uniform_site_s751": {
+      "validation": {
+        "easy": 100,
+        "medium": 99,
+        "hard": 96,
+        "overall": 295,
+        "invalid": 0,
+        "params": 995328,
+        "multiply_then_subtract": 46
+      },
+      "new_correct": 0,
+      "new_errors": 3,
+      "monitors": {
+        "monitor": {
+          "all/correct": 106,
+          "target/product": 54,
+          "target/final": 48
+        },
+        "confirm": {
+          "all/correct": 85,
+          "target/product": 36,
+          "target/final": 35
+        }
+      }
+    },
+    "no_kl_s733": {
+      "validation": {
+        "easy": 100,
+        "medium": 100,
+        "hard": 99,
+        "overall": 299,
+        "invalid": 0,
+        "params": 995328,
+        "multiply_then_subtract": 49
+      },
+      "new_correct": 1,
+      "new_errors": 0,
+      "monitors": {
+        "monitor": {
+          "all/correct": 110,
+          "target/product": 54,
+          "target/final": 50
+        },
+        "confirm": {
+          "all/correct": 86,
+          "target/product": 37,
+          "target/final": 36
+        }
+      }
+    },
+    "no_kl_s751": {
+      "validation": {
+        "easy": 100,
+        "medium": 98,
+        "hard": 97,
+        "overall": 295,
+        "invalid": 0,
+        "params": 995328,
+        "multiply_then_subtract": 47
+      },
+      "new_correct": 1,
+      "new_errors": 4,
+      "monitors": {
+        "monitor": {
+          "all/correct": 108,
+          "target/product": 55,
+          "target/final": 50
+        },
+        "confirm": {
+          "all/correct": 81,
+          "target/product": 34,
+          "target/final": 31
+        }
+      }
+    },
+    "plain_s733": {
+      "validation": {
+        "easy": 100,
+        "medium": 99,
+        "hard": 99,
+        "overall": 298,
+        "invalid": 0,
+        "params": 995328,
+        "multiply_then_subtract": 49
+      },
+      "new_correct": 1,
+      "new_errors": 1,
+      "monitors": {
+        "monitor": {
+          "all/correct": 109,
+          "target/product": 55,
+          "target/final": 51
+        },
+        "confirm": {
+          "all/correct": 86,
+          "target/product": 37,
+          "target/final": 36
+        }
+      }
+    },
+    "plain_s751": {
+      "validation": {
+        "easy": 100,
+        "medium": 100,
+        "hard": 98,
+        "overall": 298,
+        "invalid": 0,
+        "params": 995328,
+        "multiply_then_subtract": 48
+      },
+      "new_correct": 1,
+      "new_errors": 1,
+      "monitors": {
+        "monitor": {
+          "all/correct": 107,
+          "target/product": 55,
+          "target/final": 49
+        },
+        "confirm": {
+          "all/correct": 84,
+          "target/product": 35,
+          "target/final": 34
+        }
+      }
+    },
+    "online_s733": {
+      "validation": {
+        "easy": 100,
+        "medium": 100,
+        "hard": 97,
+        "overall": 297,
+        "invalid": 0,
+        "params": 995328,
+        "multiply_then_subtract": 47
+      },
+      "new_correct": 0,
+      "new_errors": 1,
+      "monitors": {
+        "monitor": {
+          "all/correct": 108,
+          "target/product": 54,
+          "target/final": 49
+        },
+        "confirm": {
+          "all/correct": 84,
+          "target/product": 37,
+          "target/final": 34
+        }
+      }
+    },
+    "online_s751": {
+      "validation": {
+        "easy": 100,
+        "medium": 100,
+        "hard": 97,
+        "overall": 297,
+        "invalid": 0,
+        "params": 995328,
+        "multiply_then_subtract": 47
+      },
+      "new_correct": 0,
+      "new_errors": 1,
+      "monitors": {
+        "monitor": {
+          "all/correct": 105,
+          "target/product": 53,
+          "target/final": 47
+        },
+        "confirm": {
+          "all/correct": 84,
+          "target/product": 37,
+          "target/final": 34
+        }
+      }
+    }
+  },
+  "timings": {
+    "joint_s733": {
+      "seconds": 43.57799999997951,
+      "steps": 48,
+      "preference_slots": 384,
+      "anchor_slots": 384,
+      "padded_forward_tokens": 193536,
+      "padded_backward_tokens": 129024,
+      "peak_allocated_gib": 1.5567851066589355,
+      "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "adapter_sha256": "ccac1b8b290ed1dd12d8405d5f6462024cfe92345e0e1ed0e41f3e44659d995d",
+      "unique_sites": 273,
+      "unique_originals": 237
+    },
+    "joint_s751": {
+      "seconds": 96.60900000017136,
+      "steps": 48,
+      "preference_slots": 384,
+      "anchor_slots": 384,
+      "padded_forward_tokens": 193536,
+      "padded_backward_tokens": 129024,
+      "peak_allocated_gib": 1.558666706085205,
+      "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "adapter_sha256": "e5115a9979fd4417b263f3837d0820a334700f64d0aefa84b0d45b3fbb746a4b",
+      "unique_sites": 255,
+      "unique_originals": 218
+    },
+    "uniform_pair_s733": {
+      "seconds": 44.40599999995902,
+      "steps": 48,
+      "preference_slots": 384,
+      "anchor_slots": 384,
+      "padded_forward_tokens": 193536,
+      "padded_backward_tokens": 129024,
+      "peak_allocated_gib": 1.558666706085205,
+      "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "adapter_sha256": "f5c56a95b742d1471b3923d3fe649fee2ecfda70a2f15c179062b9ec6838de52",
+      "unique_sites": 273,
+      "unique_originals": 237
+    },
+    "uniform_pair_s751": {
+      "seconds": 45.76599999982864,
+      "steps": 48,
+      "preference_slots": 384,
+      "anchor_slots": 384,
+      "padded_forward_tokens": 193536,
+      "padded_backward_tokens": 129024,
+      "peak_allocated_gib": 1.5567851066589355,
+      "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "adapter_sha256": "814bae77ae9963dd0e29422c869ea6dc8ce09b0eaa27a92c5cbdd94fa9e7e6bb",
+      "unique_sites": 255,
+      "unique_originals": 218
+    },
+    "uniform_site_s733": {
+      "seconds": 42.76600000006147,
+      "steps": 48,
+      "preference_slots": 384,
+      "anchor_slots": 384,
+      "padded_forward_tokens": 193536,
+      "padded_backward_tokens": 129024,
+      "peak_allocated_gib": 1.558666706085205,
+      "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "adapter_sha256": "d3128bf2e1e46eba1a639119d0a9fc215829ee0a62a1e3e42aa33479c2227a12",
+      "unique_sites": 305,
+      "unique_originals": 262
+    },
+    "uniform_site_s751": {
+      "seconds": 99.48399999993853,
+      "steps": 48,
+      "preference_slots": 384,
+      "anchor_slots": 384,
+      "padded_forward_tokens": 193536,
+      "padded_backward_tokens": 129024,
+      "peak_allocated_gib": 1.558666706085205,
+      "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "adapter_sha256": "570e19c7c89edaea306a7f58815ee5619235646e6a981ef8790ec100ee97c783",
+      "unique_sites": 296,
+      "unique_originals": 257
+    },
+    "no_kl_s733": {
+      "seconds": 42.17200000002049,
+      "steps": 48,
+      "preference_slots": 384,
+      "anchor_slots": 384,
+      "padded_forward_tokens": 193536,
+      "padded_backward_tokens": 129024,
+      "peak_allocated_gib": 1.558666706085205,
+      "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "adapter_sha256": "514f5f67c9fd585460ce863d80186d484c66f0e2f960c6f81c8505efe78eef4a",
+      "unique_sites": 273,
+      "unique_originals": 237
+    },
+    "no_kl_s751": {
+      "seconds": 45.96899999980815,
+      "steps": 48,
+      "preference_slots": 384,
+      "anchor_slots": 384,
+      "padded_forward_tokens": 193536,
+      "padded_backward_tokens": 129024,
+      "peak_allocated_gib": 1.558666706085205,
+      "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "adapter_sha256": "0a312ae6ab6552a118a09957208f2291e08e267c48fce5c0e98fa89312add3b7",
+      "unique_sites": 255,
+      "unique_originals": 218
+    },
+    "plain_s733": {
+      "seconds": 40.89100000006147,
+      "steps": 48,
+      "preference_slots": 384,
+      "anchor_slots": 384,
+      "padded_forward_tokens": 193536,
+      "padded_backward_tokens": 129024,
+      "peak_allocated_gib": 1.558666706085205,
+      "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "adapter_sha256": "308704163f621e4f75972b2fb1a591bd1d87cbdef6d19c69baf20544c796e880",
+      "unique_sites": 305,
+      "unique_originals": 262
+    },
+    "plain_s751": {
+      "seconds": 52.984999999869615,
+      "steps": 48,
+      "preference_slots": 384,
+      "anchor_slots": 384,
+      "padded_forward_tokens": 193536,
+      "padded_backward_tokens": 129024,
+      "peak_allocated_gib": 1.558666706085205,
+      "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "adapter_sha256": "1e132763c01b1b71f6637292f965c042d713307aa2aa459f4d502d1e30f7ef86",
+      "unique_sites": 296,
+      "unique_originals": 257
+    },
+    "online_s733": {
+      "steps": 18,
+      "rollouts": 324,
+      "seconds": 28352.436999999918,
+      "peak_allocated_gib": 1.8470664024353027,
+      "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "adapter_sha256": "ef4dfd92778a49ae7495c2883e53b0489e3ee22a18858476ee023367de285ed2"
+    },
+    "online_s751": {
+      "steps": 18,
+      "rollouts": 324,
+      "seconds": 88.64100000006147,
+      "peak_allocated_gib": 1.80120849609375,
+      "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "adapter_sha256": "362c9a235c306a12c0ba3ea32ad707cc8d013631ff30961928befea7be70ccff"
+    }
+  },
+  "bank": {
+    "mixed_sites": 1170,
+    "outcome_pairs": 2340,
+    "new_from_third": 8,
+    "parent_preferred_digit_wins": 1163,
+    "only_third_wins": 0,
+    "natural_failed_at_mixed_site": 6,
+    "originals": 505,
+    "natural_correct": 493,
+    "sites": 1214,
+    "continuations": 3642,
+    "mixed_originals": 496
+  },
+  "sources": {
+    "runs/comparison.json": "2596a749a6296c038076c41b628d6065cbf1094308a5cc0c2d79ce2dc17a6413",
+    "round7/comparison.json": "093aeeedab70f415015bde73b9be3c7ad34492881db483bd15215e76ad9cf252",
+    "round7/verification.json": "ad5de23c0d331a7551d6441a11b4dc626fd966ed0c8ec390c7cc8dadfec01d8b"
+  }
+}

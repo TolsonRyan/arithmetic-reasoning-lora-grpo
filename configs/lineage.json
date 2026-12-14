@@ -1,0 +1,126 @@
+{
+  "guard": [
+    {
+      "run": "runs/r2_mlp4_9ep",
+      "method": "sft",
+      "seed": 42,
+      "init": null,
+      "weight": "db253f99939ba2ac264d96d3f1d1efcad3fd4274cdb83324ca3487dcdd4e08d5",
+      "config": "88c40bf5735b887dc8df2b3d7fb93a6c12cbe8e8f18d98ce18604d1a5379e457",
+      "history": "a0973cf5b6c05934b500e89822846f3e685fa167f5b232121d48463291f4bb9b"
+    },
+    {
+      "run": "round2/models/reason_likelihood",
+      "method": "grpo",
+      "seed": 42,
+      "init": "runs\\r2_mlp4_9ep\\adapter",
+      "weight": "9770838cd04321fbedc1254762a280650bc50f4f69591cd87a5da2af6fd39840",
+      "config": "e591138fc56df84dcbe245afb9c3059161fbfa34d72abf7a160964d9e33e1a24",
+      "history": "bfb53047779084e7affa6a43dfd7338f9f8711ad174cdb19ac68697c3dbd8a30"
+    },
+    {
+      "run": "round2/models/hard50_plain",
+      "method": "grpo",
+      "seed": 42,
+      "init": "round2\\models\\reason_likelihood\\adapter",
+      "weight": "98baf16d30a141726dc88513a9b374e98c9b7261fe4a60766f7b901a65d2b4d2",
+      "config": "84ce8cc2b64139ced29cbebbb63823ff2f4614c572d290a6cdd723599c052073",
+      "history": "5749795bfaaf3b637aef91bc2b2e9b07679e1648df923b14848608da370f9205"
+    },
+    {
+      "run": "round3/models/fixed_early",
+      "method": "grpo",
+      "seed": 47,
+      "init": "round2\\models\\hard50_plain\\adapter",
+      "weight": "e80a6ead610e9b79c4510c5ae60817442077c0f86b7cce859beaff7cdbe9d57d",
+      "config": "cdd1d87f98444a30287bd38362edeea66d7312366adf498d4d55cce6deed7346",
+      "history": "b8af064c2e3e472dedf9cf12835629bcd980c4879e2c42d0cebced3740cf0b5d"
+    },
+    {
+      "run": "round4/models/fixed_focus",
+      "method": "outcome-shaped GRPO with product-token weighting",
+      "seed": 101,
+      "init": "round3\\models\\fixed_early\\adapter",
+      "weight": "30117dd05bb8325a5d926b0d0e7ff7e1326a70379c341f3267570053f0162236",
+      "config": "8b3289862d8b4697de9e23b2936ea4fe5214fdd6810193e6849ede3e40911c38",
+      "history": "d9760e9207279f9b827720533d6023313fcfe2f052a92fb60436ebe05d389fa7"
+    },
+    {
+      "run": "round5/models/single",
+      "method": "SFT",
+      "seed": 211,
+      "init": "round4\\models\\fixed_focus\\adapter",
+      "weight": "a86e841160198999569ec014eb6911f18e6c4e0a8bbf9578a8772a6c01c54e20",
+      "config": "c8996fd8fa40347fcdb7075ec94c9a48cfab24505b0b6664522b8f8e84fabe06",
+      "history": "5248cb8b14b7bc793f09e2f40a9a0848d3cae9becdf6a669cdf1966ad6d1a7f1"
+    },
+    {
+      "run": "round5/models/syntax",
+      "method": "class-only SFT",
+      "seed": 233,
+      "init": "round5\\models\\single\\adapter",
+      "weight": "d04e12ae5cb9b300f513c7cd19cd5334abc4799635330e786ec21820c6402849",
+      "config": "a7c9b8102fcac36522f840e6358114ea696da20bf99a9e8b442f98f48990086a",
+      "history": "72cdb2ae8830db91be1f17c65c6baf05328bc6cc3129e455432c8018399c84bb"
+    },
+    {
+      "run": "round5/models/copy",
+      "method": "copy-GRPO",
+      "seed": 251,
+      "init": "round5\\models\\syntax\\adapter",
+      "weight": "fd3850eb6a37b45557e06e39f9d27854314a9f9769d27e1f524e9081f8d6efce",
+      "config": "fa4bd7d267e9072372770853791a6b16f30c23290a6eac05209895bafca9cac8",
+      "history": "6adff5bdab2f78f2a9ddf00cf93e1d60c605e3870e4e926a04e2cd7a433d38bd"
+    },
+    {
+      "run": "round5/models/cells",
+      "method": "cell-outcome-GRPO",
+      "seed": 281,
+      "init": "round5\\models\\copy\\adapter",
+      "weight": "9643e6d86a39bc51277d91a4cfe97f0e9ef44517a64589318bed232ab724d401",
+      "config": "620a9b6d9b55eff2176f54e18be2e5afb7ce8575ecf3a628ed6ed716b99d35e6",
+      "history": "1c88904dc9455c570f535f01f6db7d66b8f2d3d3e0457d2c7de4910edf05e00f"
+    },
+    {
+      "run": "round5/models/split",
+      "method": "split-outcome-GRPO",
+      "seed": 311,
+      "init": "round5\\models\\cells\\adapter",
+      "weight": "e4ad4527aba0e3f50f6902d83832c71cb38cb250d6a6a982fb839599be1fbff8",
+      "config": "65cdbf955d21ab8cc5c9bbea146cc0fde05efa3d0046cd321318b130bae1bc5d",
+      "history": "f4cdb7c69d8a4a24c25a9898e8acfc6173eccc83977954e5c338b9593b36a59b"
+    },
+    {
+      "run": "round6/models/replay",
+      "method": "outcome preference and terminal replay",
+      "seed": 631,
+      "init": "round5\\best\\adapter",
+      "weight": "c6a60e7401aca0c7be05241f3381c316fb291fe8d9e070ad9cc4fc000ef8acc5",
+      "config": "c3381a05fb34ac2c1512f18c8ab25eb25e7fe96af59cdb842bd3bf59ac48ffec",
+      "history": "a4ff3226bcd7b7485ba80c4816a2ea946fa85dc9dc662016dc01d0b6d1a885ba"
+    },
+    {
+      "run": "round6/models/guard",
+      "method": "drift rehearsal",
+      "seed": 719,
+      "init": "round6\\models\\replay\\adapter",
+      "weight": "ee4438a6613d25ed8463b19183d6724047338cf0b3acf12df9589d1d7b0a7654",
+      "config": "cd8c95daf90b1ed2d4e2f4e2408decd3e57f501959c7873eb30df1600246073d",
+      "history": "d142e81ee78c6bda9450f1a63a1a44f20be1603d324ca71ed31bbf837d761d13"
+    }
+  ],
+  "chosen": "guard",
+  "chosen_hash": "ee4438a6613d25ed8463b19183d6724047338cf0b3acf12df9589d1d7b0a7654",
+  "submitted_model": "Guard (research selection) and no_kl_s733 (best Private score)",
+  "submission_sha256": "786a7de39a0a015d74c9ec561481c0a89765b4090b55325680161263e6ca6d63",
+  "continuation": {
+    "run": "round7/models/no_kl_s733",
+    "parent": "guard",
+    "seed": 733,
+    "steps": 48,
+    "method": "Offline preference, zero additional retention KL",
+    "weight": "514f5f67c9fd585460ce863d80186d484c66f0e2f960c6f81c8505efe78eef4a",
+    "config": "278ea5f9665a977dae6f498cb1589be0d2746f1e92d782bfe6b77950736dff7c",
+    "history": "bc25adf23dc042a2be47dc9d593cc896a836b5a5937057c9982cc301289893d6"
+  }
+}

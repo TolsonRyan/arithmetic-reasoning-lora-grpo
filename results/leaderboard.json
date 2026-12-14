@@ -1,0 +1,70 @@
+{
+  "competition": "nyu-dl-f26-project-2",
+  "score_source": "Participant-confirmed Kaggle Submissions and Private Leaderboard, December 14, 2026. Counts combine the two disjoint test splits.",
+  "entries": {
+    "guard": {
+      "stage": "Round 6",
+      "role": "Primary research model",
+      "adapter_sha256": "ee4438a6613d25ed8463b19183d6724047338cf0b3acf12df9589d1d7b0a7654",
+      "submission_csv": "round7/submission_guard/submission.csv",
+      "archived_csv": "finalists/guard/submission.csv",
+      "submission_sha256": "786a7de39a0a015d74c9ec561481c0a89765b4090b55325680161263e6ca6d63",
+      "public_score": "0.98888",
+      "private_score": "0.98333",
+      "public_correct": 178,
+      "private_correct": 413,
+      "test_correct": 591,
+      "validation_correct": 298,
+      "config_sha256": "930f73e0f2c9fd7a1d0bd023fba96c9208bd5dbb51f61838c303969df92b0b4e",
+      "inference_config": "configs/guard_inference.json",
+      "inference_sha256": "262023cb8daaf235f4cd4d0667d7497217e88b7460d5347628f142acf91b6449",
+      "published_adapter": "finalists/guard/adapter",
+      "selected": true
+    },
+    "no_kl_s733": {
+      "stage": "Round 7",
+      "role": "Best competition submission",
+      "adapter_sha256": "514f5f67c9fd585460ce863d80186d484c66f0e2f960c6f81c8505efe78eef4a",
+      "submission_csv": "round7/submission_no_kl_s733/submission.csv",
+      "archived_csv": "finalists/no_kl_s733/submission.csv",
+      "submission_sha256": "b4cc0b7ef52af29dc95b9cdaa859a531e2a5ea85a006e72fa80ab508944fa3b4",
+      "public_score": "0.98888",
+      "private_score": "0.98571",
+      "public_correct": 178,
+      "private_correct": 414,
+      "test_correct": 592,
+      "validation_correct": 299,
+      "config_sha256": "976a6462fcd9a77915f29a2c05fc5088c531c22097e141a928772f744330afd1",
+      "inference_config": "configs/no_kl_inference.json",
+      "inference_sha256": "5ab656ca618b083777b62a6de353778ca08d24629bec41c025ba522119c3f55f",
+      "published_adapter": "finalists/no_kl_s733/adapter",
+      "selected": true
+    }
+  },
+  "rank": 55,
+  "teams": 75,
+  "official_score": "0.98571",
+  "ranking_rule": "Higher Private score among the two selected submissions",
+  "research_model": "guard",
+  "best_submission": "no_kl_s733",
+  "public_size": 180,
+  "private_size": 420,
+  "earlier_submissions": {
+    "fixed_focus": {
+      "round": 4,
+      "public_score": "0.91111",
+      "private_score": "0.90714",
+      "adapter_sha256": "30117dd05bb8325a5d926b0d0e7ff7e1326a70379c341f3267570053f0162236",
+      "submission_sha256": "c919574286c2f080e53ca1cead66d573989333d59c226cc8d737cc7e82d01d85",
+      "selected": false
+    },
+    "split": {
+      "round": 5,
+      "public_score": "0.95000",
+      "private_score": "0.94285",
+      "adapter_sha256": "e4ad4527aba0e3f50f6902d83832c71cb38cb250d6a6a982fb839599be1fbff8",
+      "submission_sha256": "47944257f0556d1ae555f62594817802ce2c279bcc0efb1b44749e207efeed33",
+      "selected": false
+    }
+  }
+}

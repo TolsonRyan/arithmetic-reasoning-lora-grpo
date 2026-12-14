@@ -1,0 +1,31 @@
+# Competition rules review
+
+## Sources and scope
+
+This review uses the team-supplied `kaggle_project2_rules_extract.html`, transcribed from authenticated Chrome tabs on December 8, 2026 (Eastern Time). It contains the competition-specific Rules in full, the substantive Data description, and selected Kaggle Foundational Rules. It is a transcription. The course handout separately documents project deliverables. For conflicts with competition-specific rules, the Foundational Rules control. [Competition Data](https://www.kaggle.com/competitions/nyu-dl-f26-project-2/data) · [Competition Rules](https://www.kaggle.com/competitions/nyu-dl-f26-project-2/rules)
+
+Source transcription SHA-256 `5e0ea6c312ffa26763fab5fecfcb4ad1d0db25c06a23fd8d0f9e1dc1a0c55336`.
+
+## Training and inference
+
+| Status | What the text establishes | Application to the two candidates |
+|---|---|---|
+| **Explicitly required or permitted** | Competition §§3–5 require the frozen Qwen2.5-0.5B-Instruct base, LoRA with at most 1,000,000 trainable parameters, supplied training questions and answers, and actual GRPO training. They permit an optional SFT warm start using the supplied questions and answers, with separate reporting of SFT-only and GRPO effects. They allow reward design and partial credit, comparing generated answers against the official training labels, LoRA configuration, sampling and KL settings, curriculum and data weighting, and prompt and training-length changes, subject to the project constraints. | Both candidates use 995,328 trainable LoRA parameters and have actual GRPO runs in their lineage. The initial official-answer warm start and the GRPO runs are recorded separately. |
+| **Explicitly prohibited** | Competition §§3–4 ban validation/test training, external training data, additional generated labeled arithmetic problems, changing base weights, using other pretrained models or adapters, and training a separate model. Foundational §4(b) bars submissions from using human labels or predictions for validation/test records. Competition §§6 and 10 ban multiple test samples, reranking, ensembling, calculators, Python arithmetic, solvers, external LLMs, retrieval and hand-coded arithmetic at inference, as well as leakage and leaderboard manipulation. | Each archived candidate uses its own LoRA and a fixed prompt and parser, without ID or difficulty conditioning. The audited test CSVs each contain 600 model-generated, single-greedy predictions with a cap of 128 new tokens. |
+| **Training method unspecified** | The wording does not settle the use of offline preference updates after GRPO, separate frozen-reference distribution retention, post-GRPO terminal answer cross-entropy or format/digit-class supervision, or the specific training-time scaffolds and within-completion credit assignment used here. The express permission to adjust GRPO's KL setting covers the listed experiment, while offline distribution retention is a distinct objective. | Guard has offline preference and terminal replay stages and a frozen-reference retention stage. `no_kl_s733` inherits that lineage and adds 48 offline preference steps with zero additional retention KL. These updates are documented separately from GRPO. |
+| **Data boundary for generated training material** | §§3 and 5 permit scoring generated answers on official questions and prohibit additional generated labeled arithmetic problems. | The documented branch bank uses continuations of the same official training questions, scored against their official final answers. Training-only scaffolds copy original operand characters and prior model output to guide generation. The right-hand-side numbers are model outputs. Their use in offline ranking or training scaffolds remains an interpretation question. |
+
+The two checkpoints are retained as final candidates. The unspecified methods warrant disclosure and course clarification if needed for eligibility. The cited wording provides neither an explicit ban nor express approval of those specific methods. The archived rank-14 official-answer SFT followed by standard TRL GRPO remains a documented reference.
+
+## Final submissions and ranking
+
+Competition §8 states a team-wide limit of five submissions per day. §9 confirms exact-match accuracy, the 30% Public and 70% Private split, and ranking by the Private Leaderboard subject to compliance and reproducibility. Foundational §7 gives priority to the earlier submission in a tie, and §18(c) describes how a submission is designated final.
+
+The participant confirmed the two-entry selection in Kaggle’s submission interface. The higher Private score of 0.98571 from no_kl_s733 determined rank 55/75. Guard remains the primary research checkpoint. [Results](results/leaderboard.json)
+
+## Sharing and publication
+
+- **Competition Code during the competition.** Foundational §§5(d) and 6(a) restrict private sharing outside the team. §6(a) expressly applies during the Competition Period and includes privately sharing code between teams. §6(b) governs public sharing of Competition Code. It requires respecting third-party IP, sharing through the competition's Kaggle forum or notebooks, and OSI-approved terms that permit commercial use. §6(c) separately sets license conditions for open source used to produce a submission, subject to competition-specific exceptions.
+- **Final checkpoint, final CSV and exact inference script.** Competition §11 explicitly requests these deliverables in a public GitHub repository, allowing a download link for the checkpoint. That supports releasing the final deliverables through the course-required channel. The sharing and third-party IP terms still govern how the code and any additional artifacts are distributed.
+- **Official CSVs, provided Starter assets and per-example history.** Data lists a competition-rules license. Foundational §18(a)'s Competition Data definition also includes prototype or executable code supplied on the site. The provided text does not grant blanket redistribution of the original data, Starter package, raw validation/test outputs, training trajectories, or earlier submissions. Keep these in the controlled-access overlay and cite the official acquisition route.
+- **Timing.** The public release follows the December 13 competition close. [Release matrix](PROVENANCE.md)

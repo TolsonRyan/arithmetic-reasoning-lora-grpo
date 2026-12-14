@@ -1,0 +1,23 @@
+{
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "template": "Calculate {expression}. Write compact arithmetic working with no prose. Finish with a new line FINAL: followed by the integer.",
+  "prefill": "Work:\nFirst,",
+  "base_sha256": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+  "adapter_sha256": "ee4438a6613d25ed8463b19183d6724047338cf0b3acf12df9589d1d7b0a7654",
+  "attention": "sdpa",
+  "padding": "left",
+  "beams": 1,
+  "num_return_sequences": 1,
+  "tf32_matmul": "project BF16 default",
+  "parent_path": "round6\\models\\guard\\adapter",
+  "adapter": "round6\\best\\adapter",
+  "dtype": "bf16",
+  "cue": "first",
+  "batch": 8,
+  "order": "official",
+  "max_new_tokens": 128,
+  "do_sample": false,
+  "parser_sha256": "2230f95ef6b24b0a17a1f07a4ece3fb43585f52d354d0ee8ac76fca83982e9db",
+  "replay_command": ".local/venv/Scripts/python.exe -c \"from pathlib import Path; from experiments.round5_lab import evaluate; evaluate('best',Path('round6/best/adapter'),'validation',root=Path('round6/independent_replay'))\""
+}
